@@ -19,12 +19,12 @@ header{width:var(--s);display:flex;justify-content:space-between;align-items:fle
 .piece{display:grid;pointer-events:none}
 .piece b{border-radius:4px;border:1px solid var(--bg)}
 .no{opacity:.3}
-#drag{position:fixed;left:0;top:0;pointer-events:none}
+#drag{position:fixed;left:0;top:0;will-change:transform;pointer-events:none}
 #over{position:fixed;inset:0;display:none;place-items:center;background:#0008}
 #over div{background:var(--card);border-radius:20px;padding:28px 40px;text-align:center;display:grid;gap:14px}
 button{font:700 18px ui-rounded,system-ui,sans-serif;border:0;border-radius:12px;padding:14px 24px;background:#e0793a;color:#fff}
 </style></head><body>
-<main><header><div>Score<div id="score">0</div></div><div>Record <strong id="best">0</strong> <small style="opacity:.5">v3</small></div></header>
+<main><header><div>Score<div id="score">0</div></div><div>Record <strong id="best">0</strong> <small style="opacity:.5">v4</small></div></header>
 <div id="board"></div><div id="tray"></div></main>
 <div id="drag"></div>
 <div id="over"><div><h2>No room left</h2><p id="final"></p><button id="again">Try again</button></div></div>
@@ -53,13 +53,13 @@ function render(){paint();$('score').textContent=score;$('best').textContent=bes
  const over=!hand.some(k=>k!=null&&anywhere(k));
  $('over').style.display=over?'grid':'none';
  $('final').textContent=`Score ${score}. Record ${best}.`}
-function start(e,i){if(d)return;const k=hand[i],cell=board.clientWidth/10;d={i,k,cell,id:e.pointerId,at:null,lift:e.pointerType=='mouse'?0:cell*.8};
+function start(e,i){if(d)return;const k=hand[i],cell=board.clientWidth/10;d={i,k,cell,id:e.pointerId,at:null,lift:e.pointerType=='mouse'?0:cell*1.1};
  drag.innerHTML='';drag.append(pieceEl(k,cell));tray.children[i].style.visibility='hidden';move(e)}
 function move(e){if(!d||e.pointerId!=d.id)return;const r=board.getBoundingClientRect(),
  w=SHAPES[d.k][0].length*d.cell,h=SHAPES[d.k].length*d.cell,px=e.clientX-w/2,py=e.clientY-h/2-d.lift-(d.lift?h/2:0);
- drag.style.transform=`translate(${px}px,${py}px)`;
+ drag.style.transform=`translate3d(${px}px,${py}px,0)`;
  const x=Math.round((px-r.left)/d.cell),y=Math.round((py-r.top)/d.cell);
- d.at=fits(d.k,x,y)?[x,y]:null;paint();
+ const key=x+','+y;if(key===d.key)return;d.key=key;d.at=fits(d.k,x,y)?[x,y]:null;paint();
  if(d.at)for(const [a,b] of cellsOf(d.k)){const c=board.children[(y+b)*10+x+a];c.style.background=COL[d.k];c.style.opacity=.45}}
 function end(e){if(!d||e.pointerId!=d.id)return;const {i,k,at}=d;d=null;drag.innerHTML='';
  if(at&&e.type=='pointerup')place(i,k,...at);render()}
