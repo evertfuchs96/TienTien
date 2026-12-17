@@ -53,7 +53,7 @@ function render(){paint();$('score').textContent=score;$('best').textContent=bes
  const over=!hand.some(k=>k!=null&&anywhere(k));
  $('over').style.display=over?'grid':'none';
  $('final').textContent=`Score ${score}. Record ${best}.`}
-function start(e,i){if(d)return;const k=hand[i],cell=board.clientWidth/10;d={i,k,cell,id:e.pointerId,at:null,lift:e.pointerType=='mouse'?0:cell*2};
+function start(e,i){if(d)return;const k=hand[i],cell=board.clientWidth/10;d={i,k,cell,id:e.pointerId,at:null,lift:e.pointerType=='mouse'?0:cell*.8};
  drag.innerHTML='';drag.append(pieceEl(k,cell));tray.children[i].style.visibility='hidden';move(e)}
 function move(e){if(!d||e.pointerId!=d.id)return;const r=board.getBoundingClientRect(),
  w=SHAPES[d.k][0].length*d.cell,h=SHAPES[d.k].length*d.cell,px=e.clientX-w/2,py=e.clientY-h/2-d.lift-(d.lift?h/2:0);
@@ -66,9 +66,16 @@ function end(e){if(!d||e.pointerId!=d.id)return;const {i,k,at}=d;d=null;drag.inn
 function place(i,k,x,y){const cs=cellsOf(k);for(const [a,b] of cs)grid[(y+b)*10+x+a]=k;
  const lines=[];for(let n=0;n<10;n++){const row=[...Array(10).keys()].map(m=>n*10+m),col=row.map((_,m)=>m*10+n);
   for(const l of[row,col])if(l.every(j=>grid[j]!=null))lines.push(l)}
+ const gone=new Map();for(const l of lines)l.forEach((j,n)=>{if(!gone.has(j))gone.set(j,n)});
+ gone.forEach((n,j)=>vanish(j,COL[grid[j]],n*35));
  lines.flat().forEach(j=>grid[j]=null);
  score+=cs.length+5*lines.length*(lines.length+1);best=Math.max(best,score);
  hand[i]=null;if(hand.every(h=>h==null))hand=deal();save()}
+function vanish(j,color,delay){const r=board.children[j].getBoundingClientRect(),g=document.createElement('u');
+ g.style.cssText=`position:fixed;pointer-events:none;border-radius:5px;left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;background:${color}`;
+ document.body.append(g);
+ g.animate([{transform:'scale(1)',opacity:1},{transform:'scale(1.15)',opacity:1,offset:.3},{transform:'scale(0) rotate(45deg)',opacity:0}],
+  {duration:280,delay,easing:'ease-in',fill:'both'}).onfinish=()=>g.remove()}
 function reset(){grid=Array(100).fill(null);hand=deal();score=0;save();render()}
 addEventListener('pointermove',move);addEventListener('pointerup',end);addEventListener('pointercancel',end);
 addEventListener('resize',()=>render());
